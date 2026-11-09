@@ -31,9 +31,14 @@ ALCF_BASE = os.environ.get(
 # Keep aliases stable; update served names as the ALCF catalog changes.
 LANE = {
     "argonne-coder": {
-        "served": "Qwen3-Coder-480B-A35B-Instruct-AWQ",  # verified running 2026-10-12
+        "served": "openai/gpt-oss-120b",  # verified running 2026-11-09 (Qwen3-Coder no longer served)
         "input_per_m": 0.25,
         "output_per_m": 1.00,
+    },
+    "argonne-general": {
+        "served": "meta-llama/Meta-Llama-3.1-70B-Instruct",  # verified running 2026-11-09
+        "input_per_m": 0.15,
+        "output_per_m": 0.60,
     },
 }
 
