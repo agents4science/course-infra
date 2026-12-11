@@ -29,16 +29,20 @@ ALCF_BASE = os.environ.get(
 # budgets (policy decision 2026-10-12: cost-awareness applies on every lane;
 # Argonne lane priced ~half of frontier so the tradeoff is real, not zero).
 # Keep aliases stable; update served names as the ALCF catalog changes.
+# Lanes may live on different clusters; "base" overrides ALCF_BASE per lane.
+TARA_BASE = "https://inference-api.alcf.anl.gov/resource_server/tara/api/v1"
 LANE = {
     "argonne-coder": {
-        "served": "openai/gpt-oss-120b",  # verified running 2026-11-09 (Qwen3-Coder no longer served)
-        "input_per_m": 0.25,
-        "output_per_m": 1.00,
+        "served": "inkling-bf16",  # verified running on Tara 2026-12-10 (gpt-oss-120b delisting from Minerva; Sophia copy cut to 65K ctx). 975B MoE, 1M ctx, tool calling; shadow-priced ~half of Sonnet.
+        "base": TARA_BASE,
+        "input_per_m": 1.50,
+        "output_per_m": 7.50,
     },
     "argonne-general": {
-        "served": "meta-llama/Meta-Llama-3.1-70B-Instruct",  # verified running 2026-11-09
-        "input_per_m": 0.15,
-        "output_per_m": 0.60,
+        "served": "inkling-2-small",  # verified running on Tara 2026-12-10 (replaces Llama-3.1-70B: newer, 1M ctx, faster). Shadow-priced ~half of Haiku.
+        "base": TARA_BASE,
+        "input_per_m": 0.50,
+        "output_per_m": 2.50,
     },
 }
 
@@ -73,7 +77,7 @@ def main() -> None:
             "model_name": alias,
             "litellm_params": {
                 "model": f"openai/{spec['served']}",
-                "api_base": ALCF_BASE,
+                "api_base": spec.get("base", ALCF_BASE),
                 "api_key": token,
                 "input_cost_per_token": spec["input_per_m"] / 1e6,
                 "output_cost_per_token": spec["output_per_m"] / 1e6,
