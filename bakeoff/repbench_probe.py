@@ -91,7 +91,12 @@ def main():
         done = False
         for c in calls:
             fn = c["function"]["name"]
-            fnargs = json.loads(c["function"]["arguments"] or "{}")
+            try:
+                fnargs = json.loads(c["function"]["arguments"] or "{}")
+            except json.JSONDecodeError:
+                messages.append({"role": "tool", "tool_call_id": c["id"],
+                                 "content": "ERROR: malformed tool arguments (invalid JSON); retry the call"})
+                continue
             if fn == "submit":
                 answers = fnargs.get("answers"); done = True
                 result = "received"
