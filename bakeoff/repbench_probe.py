@@ -10,15 +10,15 @@ tool, tolerance scoring. First used 2026-12-10 for the Inkling probe (no open
 model has published ReplicationBench numbers).
 """
 
-import argparse, json, pathlib, subprocess, tempfile, requests
+import argparse, json, os, pathlib, subprocess, tempfile, requests
 
-IMAGE = "agents4science/sandbox:latest"
+IMAGE = os.environ.get("REPBENCH_IMAGE", "agents4science/sandbox:latest")
 GATEWAY = "http://localhost:4000"
 
 TOOLS = [
     {"type": "function", "function": {
         "name": "run_python",
-        "description": "Run a Python script in the sandbox (numpy/pandas available, no internet). Returns stdout+stderr tail. Files persist in /work between calls.",
+        "description": "Run a Python script in the sandbox (scientific Python: numpy, pandas, and on the sci image scipy/astropy; no internet). Returns stdout+stderr tail. Files persist in /work between calls.",
         "parameters": {"type": "object", "properties": {"code": {"type": "string"}},
                        "required": ["code"]}}},
     {"type": "function", "function": {
@@ -63,7 +63,7 @@ def main():
         subprocess.run(["cp", "-r", *[str(p) for p in pathlib.Path(args.data).iterdir()], str(workdir)], check=True)
 
     sys_prompt = ("You are replicating a numeric result from a research paper. Work step by step "
-                  "with the run_python tool (numpy and pandas only; no internet; files persist in /work). "
+                  "with the run_python tool (scientific Python stack; no internet; files persist in /work). "
                   "Never guess or estimate an answer you did not compute. When confident, call submit "
                   "with the numeric answers in the order requested.")
     user = (f"MASKED MANUSCRIPT:\n{manuscript}\n\n---\nTASK: {task.get('description','')}\n"
