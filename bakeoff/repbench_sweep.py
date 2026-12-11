@@ -18,7 +18,7 @@ def gateway_ok(key, model):
     try:
         r = requests.post("http://localhost:4000/v1/chat/completions", timeout=120,
                           headers={"Authorization": f"Bearer {key}"},
-                          json={"model": model, "messages": [{"role": "user", "content": "x"*8000 + " Say OK"}],
+                          json={"model": model, "messages": [{"role": "user", "content": "x " * 60000 + " Say OK"}],
                                 "max_tokens": 50})
         return r.status_code == 200
     except Exception:
@@ -73,7 +73,8 @@ def main():
     if res.exists():
         for line in res.open():
             try:
-                r = json.loads(line); done.add((r.get("paper"), r.get("task")))
+                r = json.loads(line)
+                if 'error' not in r: done.add((r.get('paper'), r.get('task')))
             except Exception: pass
 
     papers = sorted(p.split("/")[-1].removesuffix(".json") for p in glob.glob(str(BENCH / "src/dataset/papers/*.json")))
