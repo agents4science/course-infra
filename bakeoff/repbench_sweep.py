@@ -87,7 +87,11 @@ def main():
                 and json.loads(open(t).read()).get("difficulty", 9) <= args.max_diff]
         if not todo: continue
         print(f"== {paper}: {len(todo)} tasks")
-        dd = prefetch(paper, meta.get("dataset", {}), args.max_gb)
+        ds = meta.get("dataset", {})
+        dd = None
+        for one in (ds if isinstance(ds, list) else [ds]):
+            dd = prefetch(paper, one, args.max_gb)
+            if dd is None: break
         if dd is None:
             res.open("a").write(json.dumps({"paper": paper, "task": None, "skipped": "dataset"}) + "\n"); continue
         for t in todo:
