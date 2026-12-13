@@ -113,6 +113,7 @@ def main():
                 r = {"paper": paper, "task": tid, "error": txt[-300:]}
             res.open("a").write(json.dumps(r) + "\n")
             print(f"  {tid}: {'CORRECT' if r.get('correct') else 'wrong/err'}")
+        subprocess.run(["rm", "-rf", str(DATA / paper)])  # reclaim disk; refetched on retry
     print("SWEEP COMPLETE")
 
 if __name__ == "__main__":
