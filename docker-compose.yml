@@ -3,6 +3,12 @@ services:
     image: ghcr.io/berriai/litellm:main-stable
     ports:
       - "127.0.0.1:4000:4000"  # dev: localhost only; production uses TLS + security groups
+    # AWS credentials come from .env when present (local dev); when absent
+    # (production VM) boto3 falls back to the EC2 instance role. They must NOT
+    # be listed under `environment:` — ${VAR:-} would define them as empty
+    # strings, which boto3 sends as real (invalid) credentials.
+    env_file:
+      - .env
     environment:
       DATABASE_URL: postgresql://litellm:${POSTGRES_PASSWORD}@db:5432/litellm
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}

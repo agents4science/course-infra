@@ -3,14 +3,18 @@
 
 model_list:
   # ---- commercial frontier lane (default for labs/projects) ----
+  # Bedrock under the UChicago AWS account. Auth = AWS credentials from the
+  # container environment (boto3 default chain); no api_key entry.
+  # Model ids need the `us.` cross-region inference-profile prefix —
+  # bare anthropic.* ids are rejected for on-demand throughput.
   - model_name: frontier-general
     litellm_params:
-      model: openai/gpt-4o            # placeholder; pin in sprint 1
-      api_key: os.environ/OPENAI_API_KEY
+      model: bedrock/us.anthropic.claude-haiku-5-5
+      aws_region_name: us-east-1
   - model_name: frontier-reasoning
     litellm_params:
-      model: anthropic/claude-sonnet-4-6
-      api_key: os.environ/ANTHROPIC_API_KEY
+      model: bedrock/us.anthropic.claude-sonnet-5-5
+      aws_region_name: us-east-1
 
   # ---- Argonne lane: ALCF Inference Endpoints (open models on lab hardware) ----
   # OpenAI-compatible; auth = Globus access tokens that EXPIRE (hours).

@@ -10,3 +10,5 @@ last_run.json
 replay_*.html
 export/.salt
 bakeoff_results/
+.env.prod
+console/
