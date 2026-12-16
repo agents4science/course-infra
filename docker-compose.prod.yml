@@ -1,0 +1,24 @@
+# Production overlay: TLS termination in front of the gateway (ADR-5).
+# On the VM: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Caddy obtains and renews Let's Encrypt certificates automatically; the
+# gateway itself stays bound to localhost — Caddy is the only public door.
+services:
+  gateway:
+    environment:
+      NO_DOCS: "True"   # public internet now reaches the gateway; Swagger UI off
+
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"      # ACME HTTP-01 + redirect to https
+      - "443:443"
+    volumes:
+      - ./gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data        # certificates persist across restarts
+      - caddyconfig:/config
+    networks: [default]
+    depends_on: [gateway]
+
+volumes:
+  caddydata:
+  caddyconfig:

@@ -1,0 +1,3 @@
+gateway.agents4science.dev {
+	reverse_proxy gateway:4000
+}
