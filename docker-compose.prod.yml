@@ -9,6 +9,8 @@ services:
 
   caddy:
     image: caddy:2
+    env_file:
+      - .env   # TRACES_AUTH_HASH for the viewer's basic_auth
     ports:
       - "80:80"      # ACME HTTP-01 + redirect to https
       - "443:443"

@@ -1,3 +1,12 @@
 gateway.agents4science.dev {
 	reverse_proxy gateway:4000
 }
+
+# Trace viewer: staff-only until per-student scoping exists (I4).
+# The bcrypt hash lives in .env (TRACES_AUTH_HASH), never in this file.
+traces.agents4science.dev {
+	basic_auth {
+		staff {$TRACES_AUTH_HASH}
+	}
+	reverse_proxy phoenix:6006
+}
