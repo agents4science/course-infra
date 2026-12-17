@@ -30,7 +30,10 @@ services:
         condition: service_started
 
   phoenix:
-    image: arizephoenix/phoenix:latest
+    # Pinned: newer releases enable Phoenix's own login by default, which
+    # blocks OTLP ingestion without API keys and double-gates the viewer
+    # behind Caddy's basic_auth. Bump deliberately, not via :latest.
+    image: arizephoenix/phoenix:20.21.0
     environment:
       PHOENIX_WORKING_DIR: /mnt/data   # persist traces to the volume
     ports:
