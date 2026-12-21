@@ -35,7 +35,7 @@ model_list:
 
 litellm_settings:
   # Trace capture (I4): OpenTelemetry -> Phoenix (ADR-3)
-  callbacks: ["otel"]
+  callbacks: ["otel", "custom_callbacks.course_error_messages"]
   drop_params: true
 
 general_settings:
