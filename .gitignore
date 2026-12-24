@@ -12,3 +12,5 @@ export/.salt
 bakeoff_results/
 .env.prod
 console/
+madds_roster.csv
+madds_key.txt
