@@ -25,7 +25,7 @@ NETWORK = "course-infra_sandbox"
 
 
 def run(submission: Path, key: str, entry: str, task: str, timeout: int,
-        capture: bool = False, session: str = ""):
+        capture: bool = False, session: str = "", data_dir: Path | None = None):
     """Returns the exit code, or (exit_code, stdout, stderr) when capture=True."""
     cmd = [
         "docker", "run", "--rm",
@@ -33,6 +33,11 @@ def run(submission: Path, key: str, entry: str, task: str, timeout: int,
         "--cpus", "1", "--memory", "1g", "--pids-limit", "256",
         "--read-only", "--tmpfs", "/tmp:size=64m",
         "-v", f"{submission.resolve()}:/submission:ro",
+        *(["-v", f"{data_dir.resolve()}:/data:ro"] if data_dir else []),
+        # Inside this container the agent is already jailed (no internet,
+        # read-only, resource-capped): a run_python tool may exec directly
+        # instead of shelling out to docker, which is not available here.
+        "-e", "AGENTS_SANDBOXED=1",
         "-e", f"AGENTS_GATEWAY_KEY={key}",
         "-e", "AGENTS_GATEWAY_URL=http://gateway:4000",
         "-e", "AGENTS_TRACE_URL=http://phoenix:6006/v1/traces",

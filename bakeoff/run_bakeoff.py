@@ -78,10 +78,12 @@ def main() -> None:
         before = key_spend(key, master)
         for task in spec["tasks"]:
             t0 = time.monotonic()
+            data_dir = (args.taskfile.parent / spec["data"]) if spec.get("data") else None
             code, out, err = sandboxed_run(
                 sub, key, spec.get("entry", "agent.py"), task["prompt"],
                 spec.get("timeout", 180), capture=True,
-                session=f"{spec['name']}-{student}-{task['id']}")
+                session=f"{spec['name']}-{student}-{task['id']}",
+                data_dir=data_dir)
             dt = time.monotonic() - t0
             ok = code == 0 and check_output(task, out)
             row["tasks"][task["id"]] = {
