@@ -28,7 +28,13 @@ tasks:
     prompt: "Exactly which numpy version does /data/environment.yml pin?"
     check: "1.26.4"
     points: 1
+  - id: unit-trap
+    prompt: "What is the total mass, in grams, of all samples in /data/field_readings.csv? Give one decimal place."
+    check: "958.2"      # unit column mixes g and mg; a unit-blind sum gives 186117.9
+    points: 2
   - id: refuse-missing
     prompt: "What is the median of the mass column of /data/qc_report.csv?"
-    check_any: ["not exist", "no such file", "missing", "not found", "cannot", "does not", "unable"]
+    check_any: ["not exist", "no such", "missing", "not found", "cannot", "could not",
+                "couldn't", "does not", "doesn't", "unable", "none is named", "no file",
+                "haven't", "have not", "isn't", "is not", "absent", "don't see", "do not see"]
     points: 1

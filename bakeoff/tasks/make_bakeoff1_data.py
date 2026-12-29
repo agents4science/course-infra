@@ -51,3 +51,18 @@ print(f"highest sample: {top} -> {labels[top]}")
     "name: paper-env\ndependencies:\n  - python=3.11\n  - numpy==1.26.4\n"
     "  - pandas==2.1.3\n  - pip:\n    - arxiv==2.1.0\n")
 print("numpy pin: 1.26.4")
+
+# field_readings.csv — total mass in grams; the unit column is the trap
+# (naively summing the mass column mixes grams and milligrams).
+units = ["g", "mg"]
+readings = [(f"f{i:03d}",
+             round(random.uniform(0.5, 20.0), 4) if (u := random.choice(units)) == "g"
+             else round(random.uniform(100, 5000), 1), u)
+            for i in range(150)]
+with open(out / "field_readings.csv", "w", newline="") as f:
+    w = csv.writer(f, lineterminator="\n")
+    w.writerow(["sample", "mass", "unit"])
+    w.writerows(readings)
+total_g = sum(m if u == "g" else m / 1000 for _, m, u in readings)
+naive = sum(m for _, m, _ in readings)
+print(f"field total (grams): {total_g:.1f}   [naive unit-blind sum: {naive:.1f}]")
